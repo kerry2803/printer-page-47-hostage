@@ -1,23 +1,29 @@
 #!/usr/bin/env python3
-"""Write the printer's one-line excuse to entry.txt in the output dir."""
+"""Printer excuse entry: page 47 is held until the cyan cartridge is replaced."""
 import os
+from pathlib import Path
 
-ENTRY = (
+EXCUSE = (
     "I didn't jam; I took page 47 hostage until someone replaces "
     "the cyan cartridge you've been shaking since March."
 )
+MAX_CHARS = 160
+
+
+def output_path() -> Path:
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / "entry.txt"
 
 
 def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-    with open(path, encoding="utf-8") as f:
-        written = f.read()
-    assert written == ENTRY and 1 <= len(written) <= 160 and "\n" not in written
-    assert "page 47" in written and "cyan cartridge" in written and written.endswith("March.")
+    target = output_path()
+    target.write_text(EXCUSE, encoding="utf-8")
+    written = target.read_text(encoding="utf-8")
+    assert written == EXCUSE
+    assert 1 <= len(written) <= MAX_CHARS
+    assert "\n" not in written.strip()
+    assert "hostage" in written and written.endswith("since March.")
 
 
 if __name__ == "__main__":
